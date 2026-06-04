@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Security Code · Master Repository (1-100)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+
+:root {
+  --bg: #0b0d13;
+  --card: #131722;
+  --card2: #1b2030;
+  --border: #262c40;
+  --accent: #00b4d8;
+  --accent2: #90e0ef;
+  --gold: #ffb703;
+  --gold-dim: rgba(255,183,3,0.1);
+  --green: #2ec4b6;
+  --red: #e63946;
+  --text: #f8f9fa;
+  --muted: #6c757d;
+  --correct-bg: rgba(46,196,182,0.1);
+  --correct-border: rgba(46,196,182,0.4);
+  --wrong-bg: rgba(230,57,70,0.1);
+  --wrong-border: rgba(230,57,70,0.4);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: 'IBM Plex Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+header {
+  background: linear-gradient(135deg, #0b0d13 0%, #0f2a4a 60%, #0b0d13 100%);
+  border-bottom: 3px solid var(--accent);
+  padding: 2rem 1.5rem; text-align: center; position: relative; overflow: hidden;
+}
+
+header::before {
+  content: 'COMPLIANCE'; position: absolute; font-family: 'Libre Baskerville', serif;
+  font-size: 8rem; font-weight: 700; color: rgba(0,180,216,0.02);
+  right: -15px; top: -25px; pointer-events: none; line-height: 1;
+}
+
+.badge {
+  display: inline-block; background: linear-gradient(90deg, var(--red), var(--gold)); color: #fff;
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 0.15em;
+  text-transform: uppercase; padding: 0.25rem 0.8rem; border-radius: 3px; margin-bottom: 0.5rem;
+}
+
+header h1 { font-family: 'Libre Baskerville', serif; font-size: clamp(1.4rem, 3.5vw, 2.1rem); font-weight: 700; line-height: 1.3; }
+header h1 em { font-style: italic; color: var(--gold); }
+
+.header-stats { display: flex; justify-content: center; gap: 1rem; margin-top: 0.8rem; flex-wrap: wrap; }
+.hstat { font-size: 0.72rem; color: var(--accent2); background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 0.3rem 0.8rem; border-radius: 20px; }
+
+#scoreboard {
+  max-width: 840px; margin: 1.5rem auto 0; background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.2rem 1.5rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+}
+.score-item { flex: 1; min-width: 80px; text-align: center; }
+.score-num { font-family: 'IBM Plex Mono', monospace; font-size: 1.8rem; font-weight: 600; line-height: 1; }
+.score-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 0.3rem; }
+.score-divider { width: 1px; height: 45px; background: var(--border); }
+.progress-bar-wrap { flex: 3; min-width: 180px; }
+.progress-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 0.4rem; display: flex; justify-content: space-between; }
+.progress-track { height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); width: 0%; }
+
+/* Volume Segment Controls */
+.volume-bar { max-width: 840px; margin: 1.5rem auto 0; display: flex; gap: 0.6rem; padding: 0 0.5rem; }
+.vol-btn { flex: 1; background: #1c2333; border: 2px solid var(--border); border-radius: 8px; color: var(--text); padding: 0.75rem; cursor: pointer; text-align: center; font-family: 'IBM Plex Sans', sans-serif; transition: all 0.2s; }
+.vol-btn h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.15rem; }
+.vol-btn p { font-size: 0.68rem; color: var(--muted); }
+.vol-btn.active { border-color: var(--gold); background: var(--gold-dim); }
+.vol-btn.active h3 { color: var(--gold); }
+
+.filter-bar { max-width: 840px; margin: 1.2rem auto 0; display: flex; gap: 0.5rem; padding: 0 0.5rem; flex-wrap: wrap; justify-content: center; }
+.filter-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); font-family: 'IBM Plex Sans', sans-serif; font-size: 0.72rem; padding: 0.4rem 0.9rem; border-radius: 20px; cursor: pointer; transition: all 0.2s; }
+.filter-btn:hover { color: var(--text); border-color: var(--accent); }
+.filter-btn.active { background: var(--accent); border-color: var(--accent); color: #0b0d13; font-weight: 600; box-shadow: 0 0 12px rgba(0,184,216,0.3); }
+
+.quiz-area { max-width: 840px; margin: 1.5rem auto 5rem; padding: 0 1rem; }
+.q-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.6rem 1.8rem; margin-bottom: 1.5rem; transition: all 0.2s ease; }
+.q-card.answered-correct { border-color: var(--correct-border); background: var(--correct-bg); }
+.q-card.answered-wrong { border-color: var(--wrong-border); background: var(--wrong-bg); }
+.q-card.hidden { display: none; }
+
+.q-header { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.2rem; }
+.q-meta-line { display: flex; gap: 0.6rem; align-items: center; }
+.q-num { background: var(--gold); color: #0b0d13; font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 3px; }
+.q-topic { font-size: 0.65rem; color: #fff; background: rgba(0,180,216,0.15); border: 1px solid var(--accent); padding: 0.15rem 0.6rem; border-radius: 3px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.q-text { font-size: 0.92rem; line-height: 1.7; color: var(--text); font-weight: 400; }
+
+.options { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1rem; }
+.option-btn {
+  background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1.1rem;
+  text-align: left; cursor: pointer; display: flex; align-items: flex-start; gap: 0.9rem; color: var(--text); font-size: 0.85rem; line-height: 1.6; width: 100%; transition: all 0.15s;
+}
+.option-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(0,184,216,0.03); }
+.opt-letter {
+  width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; flex-shrink: 0; font-family: 'IBM Plex Mono', monospace; color: var(--muted);
+}
+.option-btn.correct { background: var(--correct-bg); border-color: var(--green); }
+.option-btn.correct .opt-letter { background: var(--green); border-color: var(--green); color: #0b0d13; }
+.option-btn.wrong { background: var(--wrong-bg); border-color: var(--red); }
+.option-btn.wrong .opt-letter { background: var(--red); border-color: var(--red); color: #fff; }
+.option-btn.reveal { border-color: var(--green); background: rgba(46,196,182,0.03); }
+
+.explanation { display: none; background: rgba(255,255,255,0.02); border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; padding: 1rem 1.2rem; font-size: 0.82rem; color: #b4b8c5; line-height: 1.7; margin-top: 1rem; }
+.explanation.show { display: block; }
+.explanation strong { color: var(--accent); }
+
+#result-banner { display: none; max-width: 840px; margin: 0 auto 2rem; padding: 0 1rem; }
+.result-card { background: var(--card); border: 2px solid var(--gold); border-radius: 14px; padding: 2.5rem 2rem; text-align: center; box-shadow: 0 0 20px rgba(255,183,3,0.1); }
+.result-score { font-family: 'Libre Baskerville', serif; font-size: 3.5rem; font-weight: 700; color: var(--gold); line-height: 1; }
+.result-breakdown { display: flex; justify-content: center; gap: 3rem; margin: 1.5rem 0; flex-wrap: wrap; }
+.rb-num { font-size: 1.8rem; font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
+.rb-lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.btn { display: inline-block; background: var(--accent); color: #0b0d13; border: none; font-family: 'IBM Plex Sans', sans-serif; font-size: 0.85rem; font-weight: 600; padding: 0.75rem 2rem; border-radius: 5px; cursor: pointer; margin: 0.4rem; transition: background 0.15s; }
+.btn:hover { background: var(--accent2); }
+
+@media(max-width:600px) { .volume-bar { flex-direction: column; } .q-card { padding: 1.2rem 1rem; } .option-btn { font-size: 0.82rem; padding: 0.65rem 0.85rem; } header h1 { font-size: 1.3rem; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Unified Repository · Complete Framework</div>
+  <h1>Social Security Code &amp; Central Rules<br><em>100 Ultimate Hyper-Advanced Questions</em></h1>
+  <div class="header-stats">
+    <span class="hstat">100 Comprehensive Vectors</span>
+    <span class="hstat">Quasi-Judicial Scenarios</span>
+    <span class="hstat">Central Rules 2026 Compliant</span>
+  </div>
+</header>
+
+<div class="volume-bar">
+  <div class="vol-btn active" id="btn-v1" onclick="switchVolume(1)">
+    <h3>Volume 1</h3>
+    <p>Preliminary, EPF &amp; ESI (Q1–50)</p>
+  </div>
+  <div class="vol-btn" id="btn-v2" onclick="switchVolume(2)">
+    <h3>Volume 2</h3>
+    <p>Gratuity &amp; Maternity Benefit (Q51–100)</p>
+  </div>
+</div>
+
+<div id="scoreboard">
+  <div class="score-item"><div class="score-num" id="sc-correct" style="color:var(--green)">0</div><div class="score-label">Correct</div></div>
+  <div class="score-divider"></div>
+  <div class="score-item"><div class="score-num" id="sc-wrong" style="color:var(--red)">0</div><div class="score-label">Wrong</div></div>
+  <div class="score-divider"></div>
+  <div class="score-item"><div class="score-num" id="sc-left" style="color:var(--gold)">50</div><div class="score-label">Vol Remaining</div></div>
+  <div class="score-divider"></div>
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span id="vol-lbl-text">Volume 1 Progress</span><span id="prog-pct">0 / 50</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+  </div>
+</div>
+
+<div class="filter-bar" id="filter-container"></div>
+
+<div id="result-banner"></div>
+<div class="quiz-area" id="quiz-area"></div>
+
+<script>
+const questions = [
+  // ==========================================================================
+  // --- VOLUME 1: PRELIMINARY, EPF & ESI CONTIGUOUS SEGMENTS (1 - 50) --------
+  // ==========================================================================
+  {
+    vol: 1, topic: "Preliminary",
+    q: "An engineering company pays an employee basic salary, dearness allowance, and provides a house rent allowance of ₹15,000 alongside a monthly travel allowance of ₹10,000. The cumulative sum of all components paid to the employee is ₹50,000 per month, while Basic Pay plus Dearness Allowance equals ₹22,000. Under the definition of 'wages' provided in Section 2(82) of the Code on Social Security, 2020, what is the legally computable wage base for this employee?",
+    opts: ["₹22,000, because HRA and travel allowances are explicitly excluded from the definition of wages under all circumstances.","₹25,000, because the total exclusions amount to ₹28,000, which exceeds 50% of the total remuneration by ₹3,000, requiring that excess to be added back.","₹50,000, because once allowances are paid regularly, the entire remuneration is treated as the wage base.","₹28,000, because exclusions cannot structurally represent less than half of the total compensation model."],
+    ans: 1, exp: "Under Section 2(82) of the Code, specified exclusions (like HRA, travel allowances) cannot exceed 50% of the total remuneration. Total remuneration is ₹50,000; 50% of this is ₹25,000. The actual exclusions sum up to ₹28,000, which exceeds the 50% cap by ₹3,000. This excess of ₹3,000 must be added back to the core base (₹22,000 + ₹3,000 = ₹25,000)."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "An entity coordinates an algorithmic online software architecture matching ride-hailing drivers with individual urban commuters. While drivers own their vehicles, the enterprise exercises control over dynamic pricing parameters and service delivery quality metrics. Under Section 2(2) and the Seventh Schedule of the Code on Social Security, 2020, how is this entity classified, and what is its baseline status?",
+    opts: ["An 'Employer' under Chapter III, because it exercises direct algorithmic control over pricing metrics.","An 'Aggregator' under Section 2(2), which falls into the category of digital intermediaries explicitly delineated in the Seventh Schedule.","A 'Contractor' under Section 2(16), because drivers operate their independent capital equipment.","An 'Establishment' under Section 2(28), which exempts it completely from any social security fund liabilities under Chapter IX."],
+    ans: 1, exp: "Section 2(2) defines an aggregator as a digital intermediary or marketplace connecting buyers and sellers. Ride-sharing entities are explicitly categorized in the Seventh Schedule. This classification subjects them to mandatory funding contributions for gig and platform worker schemes under Chapter IX."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "A professional individual works full-time for a software platform. The individual works from home using a custom workstation setup provided by the company, executing specific interface testing routines based on parameters set by the platform. The platform pays the individual per testing bug resolved. How is this individual classified under Section 2 of the Code?",
+    opts: ["Solely as a 'home-based worker' under Section 2(39), which excludes them from platform worker definitions.","As a 'platform worker' under Section 2(61), since the work is integrated into an online application platform and executed outside traditional structures.","As an 'outworker' under the classical definition, which completely exempts the platform from social security liabilities.","As an 'apprentice' under Section 2(4), because they use custom workstation setups provided by the primary enterprise."],
+    ans: 1, exp: "Section 2(61) defines a platform worker as someone engaged in platform work (using online platforms or digital networks to connect services with users). Since their tasks are assigned, managed, and paid via a digital application platform outside traditional employer networks, platform worker provisions apply."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "Under Section 2(23) of the Code on Social Security, 2020, if an employee passes away, which of the following combinations of relatives requires explicit proof of being wholly dependent on the earnings of the worker at the time of death to qualify as a dependent?",
+    opts: ["The widow, minor legitimate sons, and unmarried legitimate daughters.","A parent other than a widowed mother, a minor illegitimate son, and an unmarried illegitimate daughter.","A widowed daughter-in-law and the children of a pre-deceased son.","A completely disabled legitimate son who has attained the age of 25 years."],
+    ans: 1, exp: "While widows, minor legitimate sons, and unmarried legitimate daughters are presumed dependent, Section 2(23) specifies that other extended categories (including parents other than a widowed mother, minor illegitimate children) require factual verification of dependency at the time of the employee's death."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "An executive officer exercises complete day-to-day managerial control over an industrial facility on behalf of a corporate board of directors. A catastrophic boiler malfunction occurs, leading to injuries on the factory floor. Who is designated as the 'occupier' under Section 2(52) for compliance and liability tracking?",
+    opts: ["The corporate board of directors as a collective, corporate entity.","The individual manager who has ultimate control over the affairs of the factory, or a partner/director designated under the statutory guidelines.","The on-duty shift supervisor who had actual physical custody of the boiler valve machinery.","The state labor commissioner, who assumes technical oversight post-injury."],
+    ans: 1, exp: "Section 2(52) defines the occupier of a factory as the individual who has ultimate control over its affairs. In the case of a company, any one of the directors or designated executive officers can be held legally accountable for statutory compliance and safety liabilities."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "A specialized construction enterprise moves a team of 45 workers from their home state of Bihar to a tunnel excavation site in Himachal Pradesh. The workers are paid a baseline wage of ₹18,000 per month. Under Section 2(43) of the Code, which statutory condition satisfies their classification as an 'inter-state migrant workman'?",
+    opts: ["The fact that they cross state borders dynamically on an individual basis without corporate coordination.","Their recruitment by an employer or through a contractor in one State under an agreement for employment in another State, subject to specified wage criteria.","The total geographic distance between Bihar and Himachal Pradesh exceeding 1,000 kilometers.","Their execution of tasks exclusively restricted to infrastructure development fields."],
+    ans: 1, exp: "Section 2(43) establishes that an inter-state migrant workman is an individual recruited in one state via an employer or contractor to execute tasks in another state under an active employment agreement."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "Under Section 3 of the Code on Social Security, 2020, if an employer establishes a new digital manufacturing node and commencement rules trigger, within what exact statutory window must they electronically apply for formal registration?",
+    opts: ["Within 15 days of recruiting their first employee.","Within 30 days of the applicability of the Code or commencement of operations, via the unified compliance portal.","Within 60 days from the close of that active financial fiscal quarter.","Immediately on the day of mechanical trial execution."],
+    ans: 1, exp: "Section 3 paired with the corresponding Central Rules mandates that the electronic registration of an establishment must be completed within 30 days of the operational applicability parameters triggering for that class of enterprise."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "An enterprise has a primary manufacturing facility in Gujarat and two small logistics distribution offices in Maharashtra. Each logistics office employs only 4 workers. For the purpose of evaluating headcount thresholds for social security applicability across different chapters, how are these offices treated?",
+    opts: ["The logistics offices are treated as independent, distinct entities exempt from all chapters because their individual headcounts are below 5.","All branches, departments, and offices, whether located in the same place or different places, are legally treated as parts of the same establishment.","Only offices located within the same state border can be structurally aggregated for threshold calculations.","The aggregation depends on whether the logistics workers belong to a registered central trade union."],
+    ans: 1, exp: "Section 2(28) establishes that where an establishment consists of different departments, branches, or offices—whether located in the same geographic spot or spread across different states—they are treated as parts of the same integrated establishment for threshold compliance evaluations."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "According to Section 2(35) of the Code on Social Security, 2020, what is the core legal point that separates a 'gig worker' from a traditional 'employee' within an industrial tribunal?",
+    opts: ["The gig worker receives a piece-rate bonus structure instead of basic daily allowances.","The absence of a traditional employer-employee relationship, allowing the individual to operate outside conventional organizational employment structures.","The requirement that gig workers must provide their own heavy production machinery.","The statutory cap restricting their maximum monthly income to ₹15,000."],
+    ans: 1, exp: "Section 2(35) defines a gig worker based on their structural relationship to the enterprise. They operate outside traditional employer-employee boundaries, navigating a flexible workspace framework that separates them from standard contract parameters."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "Under Section 2(5) of the Code, an 'Authorized Officer' possesses quasi-judicial powers to evaluate compliance and determine contribution defaults. Which specific combination of powers do they hold under the Code?",
+    opts: ["The power to arrest default employers without a warrant from a local magistrate.","The same powers as are vested in a civil court under the Code of Civil Procedure for summoning persons, discovering documents, and receiving evidence on affidavit.","The legislative power to modify contribution percentages dynamically based on regional economic conditions.","The authority to dissolve registered trade unions failing to audit membership rosters."],
+    ans: 1, exp: "Authorized Officers exercise quasi-judicial authority under the Code. They hold explicit Civil Procedure Code powers to summon witnesses, enforce the production of payroll records, and receive evidence on affidavit to resolve contribution defaults."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "An employee is terminated for serious misconduct, and the employer completely forfeits their accumulated bonus and travel payouts. The employee claims these elements must be calculated into their final severance base. Under Section 2(82), which components must be calculated into the core wage base if they do not violate the 50% allowance threshold rule?",
+    opts: ["Any house rent allowance, value of medical attendance, and overtime pay.","Basic pay, dearness allowance, and retaining allowance (if any).","Statutory gratuity payouts and retrenchment compensation models.","Commission structures paid explicitly to cover specified business travel costs."],
+    ans: 1, exp: "Section 2(82) isolates three mandatory elements that form the core wage base: Basic Pay, Dearness Allowance, and Retaining Allowance. All other components are categorized as exclusions subject to the 50% cap rule."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "A corporate entity operates an e-commerce fulfillment center and engages contract labor through an independent supplier. The supplier fails to deposit social security contributions for the workers. Who is held liable under the Code's overarching provisions?",
+    opts: ["The contract laborers lose their entitlements, because their primary contractor defaulted.","The principal employer is held responsible for ensuring compliance, with the right to recover the amount from the contractor.","The state labor federation assumes the debt out of general union funds.","The dispute is deferred until civil insolvency proceedings against the contractor conclude."],
+    ans: 1, exp: "The Code reinforces principal employer liability frameworks. If a contractor defaults on contributions, the principal employer is responsible for clearing the dues to protect the workers' social security coverage, retaining the right to recover those costs from the contractor."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "Under Section 2(44) of the Code, an 'Insured Person' is defined within the context of Chapter IV (ESI). What unique legal status does this definition confer upon a registered individual?",
+    opts: ["It makes them immune from any standard tax audits by the central government.","It establishes a statutory right to receive medical care and cash benefits from the Corporation, contingent upon contributions being payable or paid under the rules.","It guarantees them automatic life-long pension allocations independent of age.","It designates them as a preferential creditor if the manufacturing plant goes into liquidation."],
+    ans: 1, exp: "Section 2(44) links Insured Person status directly to the payment of contributions under Chapter IV. This status gives the worker and their dependents a statutory right to utilize ESI health infrastructures and claim medical benefits."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "A professional individual performs specialized editing work from home for an publishing firm. They pick up manuscript files digitally, complete the task on their own schedule, and are paid upon delivery. They do not utilize any online platform or digital network intermediary to source or execute this work. How is this person classified?",
+    opts: ["As a platform worker under Section 2(61), because they use an email interface.","As a home-based worker under Section 2(39) of the Code.","As an unorganized worker under Section 2(85), which excludes them from home-based status.","As a contract worker under Section 2(16), requiring full principal employer payroll integration."],
+    ans: 1, exp: "Section 2(39) defines a home-based worker as someone who processes items or services in their home or chosen premises for remuneration. Since this arrangement lacks an online matching platform or algorithmic digital network intermediary, it falls under the traditional home-based worker category rather than a platform worker classification."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "Under Section 2(6) of the Code on Social Security, 2020, what criteria define a person as a 'contingent worker' within an infrastructure installation layout?",
+    opts: ["The worker is recruited via a public sector employment exchange database exclusively.","The worker's engagement is temporary, project-linked, or ad-hoc, without a permanent spot on the primary payroll roster.","The worker is an active student under a statutory university apprenticeship program.","The worker has filed an affidavit proving they are an unorganized laborer."],
+    ans: 1, exp: "Contingent workers are individuals hired on an as-needed, temporary, or project-specific basis. They lack permanent payroll status, making them key targets for flexible talent tracking configurations."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "An organization applies for registration under Section 3, but changes its business model 6 months later, moving from standard textiles to chemical processing. What is the employer's statutory obligation regarding their registration data under the Central Rules?",
+    opts: ["The employer faces no obligation to update details until their 5-year registration renewal window opens.","The employer must electronically submit an application for amendment of registration details via the unified portal within 15 days of the change.","The employer must cancel their existing registration and re-apply as an entirely new entity.","The employer must notify the local trade union council via a registered letter."],
+    ans: 1, exp: "The Social Security Central Rules mandate that any structural change to registration parameters must be reported online within 15 days to keep the centralized database current."
+  },
+  {
+    vol: 1, topic: "Preliminary",
+    q: "Which specific schedule of the Code on Social Security, 2020, defines the mandatory employee headcount triggers that determine whether Chapter III (EPF) and Chapter IV (ESI) apply to an establishment?",
+    opts: ["The First Schedule","The Third Schedule","The Fifth Schedule","The Seventh Schedule"],
+    ans: 0, exp: "The First Schedule outlines the explicit applicability thresholds for different chapters of the Code. It specifies that Chapter III (EPF) applies to establishments with 20 or more employees, and Chapter IV (ESI) applies to establishments with 10 or more employees."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "A manufacturing startup begins operations with 22 employees. Two months later, due to an automated systems update, the headcount is structurally reduced to 17 workers. What is the status of the establishment's compliance obligations under Chapter III (EPF) of the Code?",
+    opts: ["The establishment is automatically exempted from Chapter III from the exact day the headcount falls below 20.","The establishment must continue to be governed by Chapter III notwithstanding that the number of persons employed therein has at any time fallen below twenty.","The EPF contributions are suspended and deferred until the headcount returns to 22.","The employer can choose to switch to an ESI contribution framework instead."],
+    ans: 1, exp: "Chapter III incorporates a continuity principle. Once an establishment hits the statutory threshold of 20 or more employees and is covered, it remains bound by the EPF framework even if its total headcount subsequently falls below twenty."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "Under Section 4 of the Code on Social Security, 2020, the governance of the Employees' Provident Fund is vested in the Central Board of Trustees (CBT). Which of the following statements accurately reflects the statutory composition of this board?",
+    opts: ["It is chaired by the Prime Minister and composed exclusively of state labor ministers.","It includes a Chairman appointed by the Central Government, along with designated representatives from the Central Government, State Governments, employers, and employees.","It is managed by a rotating panel of industrial tribunal judges.","It excludes employee representatives to maintain financial neutrality."],
+    ans: 1, exp: "Section 4 outlines the tri-partite structure of the Central Board of Trustees (CBT). It balances representation across government officials, employer associations, and worker unions, all operating under a Chairman appointed by the Central Government."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "An employee earns a basic wage of ₹14,000 per month. The employer computes their mandatory 12% contribution. Under Section 15, into which specific fund configurations is the employer's total 12% contribution split, and in what exact proportions?",
+    opts: ["The entire 12% is deposited into the employee's individual Provident Fund account.","8.33% of the employee's wages is diverted to the Employees' Pension Scheme, and the remaining 3.67% is allocated to the Provident Fund ledger.","10% goes to the Provident Fund and 2% is routed to the EDLI fund.","The split is determined month-by-month by the local union branch."],
+    ans: 1, exp: "The employer's 12% contribution is split between two schemes: 8.33% is diverted into the Employees' Pension Scheme (EPS) to fund retirement pensions, while the remaining 3.67% is credited directly to the employee's individual Provident Fund (EPF) account."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "A corporate entity defaults on depositing its monthly EPF contributions for 4 consecutive months. The EPFO issues an assessment order. Under the Central Rules paired with Section 16, what interest liabilities apply to the delayed payments?",
+    opts: ["Simple interest at 6% per annum from the date the assessment concludes.","Simple interest at 12% per annum, calculated for every day of delay from the original due date until actual payment.","Compound interest at 18% per annum rolling over on a quarterly cycle.","A flat penalty of ₹10,000 per month of delay, with no interest tracking."],
+    ans: 1, exp: "The Code establishes strict interest penalties for payment delays. Under the Central Rules, employers who default on contributions face a mandatory 12% per annum simple interest penalty, calculated for each day of delay."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "An establishment with 14 workers decides to voluntarily opt into Chapter III (EPF) coverage. What is the statutory mechanism required under the Code to validate this voluntary registration?",
+    opts: ["The principal employer can register the entity unilaterally without consulting the workforce.","The employer and a majority of the employees must give their explicit consent and file an electronic application via the unified portal.","The organization must obtain a waiver certificate from a high court judge.","The entity must merge with a larger company that already has active EPF coverage."],
+    ans: 1, exp: "The Code supports voluntary opt-in frameworks for smaller establishments. To qualify, the principal employer and a majority of the employees must jointly agree and submit an application through the unified compliance portal."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "Under Section 19 of the Code on Social Security, 2020, what unique legal protection is granted to money accumulated in an employee's Provident Fund account against general external debts?",
+    opts: ["The fund can be attached by court order if the employee defaults on a commercial bank loan.","The amount standing to the credit of any member in the Fund shall not be capable of being assigned, charged or attached under any decree or order of any court.","The assets can be liquidated by the principal employer to recover losses from operational defects.","The fund loses protection once the employee turns 58 years old."],
+    ans: 1, exp: "Section 19 provides strong asset protection for retirement savings. It explicitly insulates a worker's accumulated EPF balance from attachment by courts or creditors, ensuring the funds remain reserved for long-term social security."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "What is the statutory role and maximum financial cap tied to the Employees' Deposit-Linked Insurance (EDLI) Scheme under Section 15 of the Code?",
+    opts: ["It provides medical insurance for injuries on the job, capped at ₹2 Lakhs.","It provides a life insurance benefit to the dependents of a deceased member, with a maximum statutory cap of ₹7 Lakhs.","It covers unemployment compensation for up to six months, capped at ₹5 Lakhs.","It funds specialized skills re-training programs, capped at ₹1 Lakh per worker."],
+    ans: 1, exp: "The EDLI Scheme functions as an insurance mechanism linked to the member's account. If an employee passes away while in service, their designated dependents are eligible for an insurance payout capped at ₹7 Lakhs."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "An employer deducts the employee's share of EPF contributions from their monthly wages but fails to deposit the funds with the EPFO within the 15-day window. What specific legal classification applies to this compliance failure under the penal provisions of the Code?",
+    opts: ["It is treated as a minor clerical error eligible for a fine-only resolution.","It constitutes a cognizable criminal offense categorized as Criminal Breach of Trust under the relevant penal laws, carrying strict imprisonment parameters.","It is a civil dispute to be mediated exclusively by a regional trade union officer.","It triggers an automatic suspension of the establishment's business license."],
+    ans: 1, exp: "Deducting money from an employee's wages and failing to deposit it with the social security fund is a serious offense. The Code treats this as Criminal Breach of Trust, a cognizable offense that carries strict mandatory imprisonment terms."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "Under the Social Security Central Rules, what is the mandatory timeline for an employer to file their unified electronic consolidated annual return detailing workforce contributions?",
+    opts: ["Within 30 days from the close of each calendar month.","On or before the 31st day of May following the end of the financial year, uploaded to the unified web portal.","Within 7 days of completing the entity's statutory corporate financial audit.","Bi-annually during the months of September and March."],
+    ans: 1, exp: "The Central Rules streamline reporting by requiring a unified annual return. This comprehensive compliance report must be uploaded electronically on or before May 31st following the close of the financial year."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "An employee works for a covered firm for 8.5 years and decides to retire early due to personal reasons. They apply for an ongoing monthly retirement pension under the EPS guidelines. What is the status of their eligibility?",
+    opts: ["They qualify for a full pension because they have exceeded 5 years of service.","They do not qualify for a regular monthly pension because they have not completed the mandatory minimum eligibility period of 10 years of continuous membership.","They qualify only if they obtain an endorsement from their regional trade union council.","They qualify for an accelerated payout if they opt to withdraw their entire EPF share simultaneously."],
+    ans: 1, exp: "To qualify for an ongoing pension under the EPS framework, members must complete a minimum of 10 years of continuous, eligible service. Since this employee has only 8.5 years of service, they do not meet the baseline threshold for a pension."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "Which specific section of the Code on Social Security, 2020, empowers an Authorized Officer to initiate an inquiry to determine the applicability of Chapter III and assess the exact amount due from a defaulting employer?",
+    opts: ["Section 15","Section 26","Section 125","Section 143"],
+    ans: 2, exp: "Section 125 outlines the statutory inquiry powers of Authorized Officers. This section gives them the authority to summon employers, audit payroll ledgers, and issue assessment orders to resolve contribution defaults."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "An employer faces an assessment order from an Authorized Officer and disputes the calculation of the outstanding dues. Under the Code, what is the mandatory statutory step and forum available to appeal this order?",
+    opts: ["Filing a summary suit directly in the regional civil court within 90 days.","Filing an appeal before the Employees' Provident Fund Appellate Tribunal (or designated Industrial Tribunal) within the prescribed window, subject to pre-depositing a specified percentage of the assessed amount.","Filing an administrative complaint with the state labor federation secretary.","Withholding all subsequent monthly payments until an internal corporate audit concludes."],
+    ans: 1, exp: "Appeals against assessment orders are filed before the Appellate Tribunal (the Industrial Tribunal). The Code requires the appellant to pre-deposit a designated percentage of the disputed amount to prevent frivolous appeals."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "Under Section 20 of the Code, what is the statutory status of an employee's Universal Account Number (UAN) during an employment transition across state lines?",
+    opts: ["The UAN is invalidated and a new number must be issued by the destination state's labor exchange.","The UAN is a permanent, nationwide digital identifier that remains completely linked to the employee, facilitating seamless transfer of social security balances.","The UAN is suspended until the worker completes a 6-month probation window at the new firm.","The UAN transfer requires explicit structural clearance from both state boards."],
+    ans: 1, exp: "Section 20 supports workforce mobility. The Universal Account Number (UAN) functions as a permanent digital anchor, ensuring an employee's social security profile and historical balances transfer smoothly between employers nationwide."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "If a principal employer utilizes a registered contractor to supply labor for a specific expansion project, and the contractor defaults on paying their workers' EPF contributions, what is the principal employer's immediate statutory obligation?",
+    opts: ["The principal employer faces no liability, as the contractor is an independent legal entity.","The principal employer must step in, pay the outstanding contributions to protect the workers' coverage, and may subsequent recover those funds from the contractor.","The principal employer must terminate the project and report the contractor to the police.","The principal employer must file for an exemption with the central board."],
+    ans: 1, exp: "The principal employer serves as the ultimate guarantor of compliance. If a contractor defaults, the principal employer must pay the outstanding contributions to protect the workers' social security coverage, retaining the right to recover or deduct those costs from the contractor."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "Under Chapter III, an employee whose basic monthly salary is ₹18,000 requests to contribute 15% of their pay to their Provident Fund instead of the standard 12%. Is this permissible under the Code?",
+    opts: ["No, the 12% contribution rate is a rigid statutory cap that cannot be exceeded by law.","Yes, an employee may voluntarily opt to contribute a rate higher than 12%, but the employer is not legally obligated to match that increased contribution percentage.","Yes, and the employer must match the 15% contribution to maintain payroll balance.","Only if the variation is approved via an industrial tribunal award."],
+    ans: 1, exp: "Employees can choose to maximize their retirement savings by contributing a higher percentage to their EPF account. However, the employer's matching obligation remains capped at the standard 12% statutory rate."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "Which specific fund under Chapter III receives the employer's administrative charge contribution, and what is its primary legal purpose?",
+    opts: ["The Employees' Pension Fund, to insulate the system against inflation shifts.","The EPF Administration Account, to fund the operational, infrastructural, and administrative costs of running the EPFO networks.","The EDLI Asset Pool, to pay out accelerated life insurance claims.","The General Consolidated Fund of India, to support state infrastructure spending."],
+    ans: 1, exp: "Administrative charges are paid into a dedicated account used exclusively to fund the infrastructure, software systems, and operational overhead of the Employees' Provident Fund Organisation (EPFO)."
+  },
+  {
+    vol: 1, topic: "EPF",
+    q: "Under Section 22 of the Code, if an employer goes bankrupt and faces corporate insolvency proceedings, what is the status of the company's outstanding EPF dues relative to other debts?",
+    opts: ["The EPF debts are treated as minor unsecured claims that rank behind bank loans.","Any amount due from the employer towards social security contributions shall be paid in priority over all other debts in accordance with the Insolvency and Bankruptcy Code.","The claims are dismissed, and the liabilities are absorbed by the state board.","The outstanding dues are capped at a maximum of ₹50,000 per establishment."],
+    ans: 1, exp: "Section 22 establishes a priority claim for social security contributions. In the case of insolvency, outstanding EPF and ESI dues receive first-priority status, requiring liquidation managers to clear these debts ahead of unsecured commercial or financial claims."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "An establishment employs 11 workers, each earning ₹19,000 per month. The firm experiences a fire that shuts down operations for 3 weeks, and the employer fails to deposit their monthly ESI contributions. What is the statutory status of the establishment's coverage under Chapter IV (ESI)?",
+    opts: ["Coverage is suspended during the weeks the facility was physically closed due to the fire.","The establishment remains covered under Chapter IV because it employs 10 or more persons, and operational disruptions do not waive contribution obligations.","Coverage is permanently dissolved because the employee count falls below the standard threshold of 20.","The employer is exempted from the contribution share if they file a claim with the local fire department."],
+    ans: 1, exp: "Chapter IV (ESI) applies to all establishments with 10 or more employees. Once an entry threshold is cleared, coverage remains continuous and mandatory. Operational delays or force majeure events do not pause or waive an employer's statutory obligation to calculate and deposit dues."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "Under Section 5 of the Code on Social Security, 2020, the administration of the ESI scheme is managed by the Employees' State Insurance Corporation (ESIC). Who is designated as the ex-officio Chairman of this statutory corporation?",
+    opts: ["The Prime Minister of India.","The Union Minister for Labour and Employment.","The Director General of the World Health Organization.","The Governor of the Reserve Bank of India."],
+    ans: 1, exp: "Section 5 dictates that the Union Minister for Labour and Employment serves as the ex-officio Chairman of the ESI Corporation, providing executive oversight over the system's medical and administrative functions."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "An employee earns a monthly salary of ₹20,500. They are injured on the factory floor, resulting in an eye injury that requires immediate specialized surgery. What is the status of their eligibility for medical benefits at an ESI facility?",
+    opts: ["They are excluded from care because their salary is within ₹500 of the entry ceiling limit.","The employee is fully entitled to complete medical care and treatment because their wage falls below the mandatory statutory ceiling of ₹21,000 per month.","They must pay a 25% co-pay penalty fee because they have been registered for less than a year.","They must obtain a referral from a private insurance company before seeking treatment."],
+    ans: 1, exp: "The mandatory ESI coverage ceiling is set at ₹21,000 per month. Since this worker's salary falls below the ceiling, they are an insured person and are entitled to medical care at ESI hospitals without out-of-pocket costs."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "An employer calculates monthly payroll adjustments and discovers that the total ESI contribution due for an employee is 4% of their wage base. Under current statutory guidelines, what is the correct split between the employer and employee contribution shares?",
+    opts: ["Employer pays 2.0%; Employee pays 2.0% to ensure payroll balance.","Employer pays 3.25%; Employee pays 0.75% of the computable wage base.","Employer pays 3.5%; Employee pays 0.50% to ease worker burdens.","The entire 4% is deducted directly from the worker's basic daily allowance."],
+    ans: 1, exp: "The ESI contribution rates remain fixed at 3.25% for the employer share and 0.75% for the employee share, totaling the 4% contribution base for the system's medical and cash benefits."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "An employee earns ₹150 per day due to a part-time shift arrangement. Under the ESI chapter provisions, what is the employer's statutory obligation regarding the employee's contribution share?",
+    opts: ["The employer must deduct ₹1.12 from the employee's pay packet.","Employees whose daily wages fall below the government-notified low-wage floor are exempted from paying their 0.75% share, but the employer must still pay the full 3.25% share.","The employer is exempted from paying their 3.25% share as well.","The entry floor exception is dissolved for part-time workers."],
+    ans: 1, exp: "To protect low-wage earners, the government notifies a daily wage floor. Workers earning below this threshold are exempted from their 0.75% contribution share. However, the employer must still pay their full 3.25% contribution share."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "Under Section 38 of the Code, an employer faces a sharp decline in sales and attempts to recover their 3.25% ESI contribution share by making a deduction from their workers' monthly wages. What is the statutory status of this action?",
+    opts: ["It is allowed if the company can document a 20% drop in net profits.","The employer is explicitly prohibited from recovering their own contribution share from an employee's wages under any circumstances.","It is permissible if a majority of the workforce signs a waiver agreement.","It is allowed only during a certified national economic recession."],
+    ans: 1, exp: "Section 38 explicitly protects workers' wages. It makes it a penal offense for an employer to recover or deduct their own 3.25% statutory contribution from an employee's pay packet, regardless of business conditions."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "An insured person suffers a serious injury on the job that results in permanent total disablement, leaving them unable to perform their previous duties. Under Section 32, what type of cash benefit support are they entitled to claim?",
+    opts: ["A single, one-time lump sum payment of ₹1 Lakh.","Periodic cash payouts (Disablement Benefit) calculated as a percentage of their daily wage rate, payable for life.","An accelerated 6-month salary payout, after which all benefits expire.","A basic tax waiver on future earnings outside the manufacturing sector."],
+    ans: 1, exp: "Permanent total disablement triggers regular, life-long periodic cash payouts (Disablement Benefit). These payments act as a wage replacement mechanism to provide long-term financial security for injured workers."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "Under Section 41 of the Code, which authority holds primary statutory responsibility for administering medical care and managing the network of ESI hospitals within a state?",
+    opts: ["The central Ministry of Health and Family Welfare directly.","The State Government, funded through cost-sharing agreements with the central ESI Corporation.","Private medical associations operating under corporate social responsibility grants.","Local municipal health inspectors."],
+    ans: 1, exp: "Section 41 maintains a cooperative federalism framework. State Governments are responsible for providing medical care and running ESI hospitals, operating under cost-sharing frameworks managed by the central ESIC."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "How are the administrative timelines for the 'Contribution Period' and corresponding 'Benefit Period' structured within the ESI framework?",
+    opts: ["They run concurrently on rolling 30-day calendar months.","They operate in distinct, synchronized six-month cycles, where contributions paid in one cycle determine benefit eligibility in the next.","They are calculated based on a 12-month calendar year, starting every January.","They are adjusted dynamically based on an employee's individual hiring anniversary."],
+    ans: 1, exp: "The ESI system splits the year into six-month blocks. The contributions tracking across a contribution period directly determine a worker's eligibility to claim cash and sickness benefits in the subsequent benefit period."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "An employer disputes whether a specialized group of quality consultants count as 'employees' under the ESI chapter and refuses to deposit contributions for them. Which specialized judicial body holds sole jurisdiction to resolve this dispute?",
+    opts: ["The National Company Law Tribunal (NCLT).","The Employees' Insurance Court (EI Court) constituted by the State Government under Section 96.","The Consumer Disputes Redressal Forum.","A regional civil court of senior division."],
+    ans: 1, exp: "Section 96 sets up specialized Employees' Insurance Courts (EI Courts). These specialized courts hold sole jurisdiction over disputes regarding ESI applicability, worker classifications, contribution rates, and medical benefit eligibility."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "Under the Social Security Central Rules, what is the mandatory timeframe for an employer to report a serious or fatal workplace accident to the nearest ESI office?",
+    opts: ["Within 24 hours of the occurrence, uploaded electronically or via the prescribed formats.","Within 7 days of the occurrence to allow for an internal corporate investigation.","Within 30 days from the close of that calendar month.","During the standard annual compliance window closing every May 31st."],
+    ans: 0, exp: "The Central Rules require serious or fatal occupational accidents to be reported within 24 hours. This prompt notification allows the ESIC to coordinate emergency medical treatment and initiate timely compliance reviews."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "An insured person passes away due to an employment injury sustained on the job. Under Section 32, which dependents are eligible to receive periodic cash payouts, and how are these payments structured?",
+    opts: ["The widow receives a single lump sum payout, after which the case is closed.","The widow and legitimate children receive regular periodic cash payouts (Dependents' Benefit) distributed according to specified statutory proportions.","Only the eldest male sibling qualifies for a monthly stipend.","The funds are held in trust until the company's annual liquidation review concludes."],
+    ans: 1, exp: "If a worker dies from a workplace injury, their dependents are protected under Section 32. The widow and legitimate children receive regular, periodic cash payouts (Dependents' Benefit) allocated based on the Code's statutory guidelines."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "An employer fails to register their manufacturing plant under Chapter IV and defaults on contributions. An ESIC Inspector arrives to audit the books. Under Section 35, what baseline power does the Inspector possess to handle compliance defaults?",
+    opts: ["The power to seal the facility and seize all inventory without notice.","The authority to enter any premises, examine payroll ledgers, copy account records, and record statements from workers to assess contribution liabilities.","The power to adjust localized minimum wage parameters on the spot.","The legislative authority to dissolve the company's articles of association."],
+    ans: 1, exp: "Section 35 outlines the statutory inspection powers of Social Security Officers. They have the power to enter business premises, audit payroll data, and interview workers to verify compliance."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "If an insured person receives a certified cash benefit layout during sickness or temporary disablement, can they legally claim concurrent wages from their employer for those same days off?",
+    opts: ["Yes, the law allows full double recovery to support worker recovery.","No, cash benefits under the ESI framework function as wage replacement mechanisms, and concurrent dual claims for active wages during those same medical leave days are prohibited.","Yes, but only if they belong to a registered central trade union.","Only if their daily wage falls below the minimum wage threshold."],
+    ans: 1, exp: "ESI benefits function as wage replacement mechanisms. Since cash benefits replace lost wages while a worker is on certified medical leave, claiming concurrent active wages for those same days is prohibited under the system's compliance rules."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "Under Section 34 of the Code, if an employer defaults on paying their monthly ESI contributions, what is the statutory interest rate penalty levied per annum on the outstanding amount?",
+    opts: ["Simple interest at 10% per annum.","Simple interest at 12% per annum for every day of delay from the original due date.","Compound interest at 15% rolling over monthly.","A variable rate indexed directly to shifting central bank repo parameters."],
+    ans: 1, exp: "Section 34 coordinates interest penalties for contribution defaults. Employers who fail to deposit ESI dues on time face a mandatory 12% per annum simple interest penalty, calculated daily until the outstanding balance is cleared."
+  },
+  {
+    vol: 1, topic: "ESI",
+    q: "An insured person is undergoing long-term medical treatment for tuberculosis at an ESI sanatorium. The employer attempts to terminate their contract due to prolonged absence. What protection does Section 91 of the Code provide to the worker?",
+    opts: ["The employer may terminate the worker if they pay a two-month salary bonus.","No employer shall dismiss, discharge, reduce in rank or otherwise punish an employee during the period they are in receipt of sickness benefit or medical treatment under Chapter IV.","The worker's contract is suspended without pay indefinitely until they recover.","The dispute must be referred to a civil court within 7 days."],
+    ans: 1, exp: "Section 91 provides job security for sick or injured workers. It explicitly prohibits employers from terminating or punishing an employee while they are on certified medical leave or receiving treatment at an ESI facility, protecting them from unlawful dismissal."
+  },
+
+  // ==========================================================================
+  // --- VOLUME 2: GRATUITY & MATERNITY SYSTEM SCENARIOS (51 - 100) -----------
+  // ==========================================================================
+  {
+    vol: 2, topic: "Gratuity",
+    q: "An employee works for a non-seasonal establishment for 4 years, 11 months, and 23 days before resigning to join a competitor. The employee had completed exactly 240 days of work in each of the first four years, and 190 days in the final partial year of service. Is the employer legally mandated to pay gratuity under Section 53 of the Code on Social Security, 2020?",
+    opts: ["Yes, because the total tenure rounds up to 5 calendar years under general industrial custom.","No, because Section 53 structurally demands the complete execution of 5 years of continuous service, and the rounded-up rule only applies for computing the *amount* after a worker has crossed the baseline threshold.","Yes, because completing 240 days in the final year satisfies the threshold for that operational cycle under Chapter V.","No, because gratuity is entirely discretionary if an employee leaves voluntarily to join a direct market competitor."],
+    ans: 1, exp: "Under Section 53(1) of the Code, gratuity is payable to an employee on the termination of his employment after he has rendered continuous service for not less than five years. The rounding rule (treating 6 months or more as a full year) only applies under Section 53(2) when calculating the total payout amount after the baseline 5-year qualification has been fully satisfied."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "A fixed-term employee signs a contract with an electronics manufacturer for a fixed duration of exactly 2 years and 6 months. Upon the natural expiration of this contract, the employee is separated without any extension. What obligation does the principal employer face regarding gratuity under the Code?",
+    opts: ["Zero obligation, because fixed-term employees must still cross the 5-year qualification threshold.","The employer must pay gratuity on a pro-rata basis based on the 2.5 years of completed service, as the 5-year continuous service rule is explicitly waived for fixed-term employment under Section 53(1).","The employer must pay a double severance premium in lieu of gratuity because the contract was not renewed.","The obligation is deferred until the employee can prove continuous unemployment for 6 consecutive months."],
+    ans: 1, exp: "The Code on Social Security, 2020, introduces a protective clause for Fixed-Term Employment. The second proviso to Section 53(1) explicitly mandates that the 5-year continuous service threshold shall not apply to fixed-term employees, who are entitled to receive gratuity on a pro-rata basis based on their actual months of service."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "A miner working underground in a coal mine completes 4 years and 195 days of service before suffering a fatal cardiac arrest outside the workplace. The employer claims that since the worker had not completed 5 full years of continuous service, no gratuity is payable to the nominees. What is the correct legal interpretation under Chapter V?",
+    opts: ["The employer is correct, as a cardiac arrest outside the mine does not count as an industrial accident.","The employer is incorrect, because the 5-year continuous service barrier is completely waived under Section 53(1) if termination of employment is due to death or disablement.","The employer must pay only a 50% compassionate grant under Central Rule guidelines.","The nominees must file a civil suit to establish that mining stress directly caused the cardiac condition."],
+    ans: 1, exp: "The first proviso to Section 53(1) explicitly states that the completion of continuous service of five years shall not be necessary where the termination of employment of any employee is due to death or disablement. Therefore, the full accumulated gratuity must be paid to the worker's nominees."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "An employee at a large retail store finishes 14 years of continuous service. Their final basic wage was ₹40,000 per month, supplemented by an HRA of ₹12,000 and a performance bonus of ₹8,000. Under the statutory formula in Chapter V, what is the exact calculation method to determine their legal gratuity payout?",
+    opts: ["(₹60,000 × 15 × 14) / 30, based on total gross remuneration.","(₹40,000 × 15 × 14) / 26, using the statutory 26-day monthly divisor applied directly to the basic wage base.","(₹40,000 × 15 × 14) / 30, using a standard 30-day calendar month divisor.","(₹52,000 × 7 × 14) / 26, incorporating HRA into the core calculation base."],
+    ans: 1, exp: "Section 53(2) mandates that for every completed year of service, the employer shall pay gratuity at the rate of 15 days' wages based on the last drawn rate. Under Section 2(82), allowances like HRA and bonuses are excluded from the core wage base for this calculation. The standard monthly divisor used to calculate a daily wage for gratuity is 26 days, making the formula: (Last Drawn Basic Wage × 15 × Years of Service) / 26."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "A seasonal sugar processing factory operates for 5 months every year. An employee works at this factory for 7 consecutive seasons. How should the employer compute the gratuity payment for this seasonal worker under Section 53(2)?",
+    opts: ["Fifteen days' wages for every completed calendar year of association.","Seven days' wages for each season worked by the employee during their tenure.","Ten days' wages for every 100 days of active crushing operations.","Gratuity is waived because seasonal operations do not constitute year-round continuous employment."],
+    ans: 1, exp: "Section 53(2) contains an explicit provision for seasonal operations. It mandates that in the case of a seasonal establishment, the employer shall pay gratuity at the rate of seven days' wages for each season the employee has worked, adjusting the calculation baseline for the compressed operational cycle."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "A senior engineer with 32 years of service completes their tenure at an aerospace corporation. Based on their final basic salary, the standard mathematical calculation under Section 53 yields a gratuity total of ₹24,50,000. What is the employer's exact legal obligation regarding the final payout under the current Code provisions?",
+    opts: ["The employer must pay the full ₹24,50,000 because contract terms override statutory ceilings.","The employer's liability is capped at the mandatory statutory ceiling of ₹20,000,000 (Twenty Lakh Rupees), unless they have voluntarily agreed to a higher layout through a custom employment agreement.","The employer is legally required to pay a maximum of ₹10,000,000, with the remaining balance converted into corporate equity.","The statutory cap is completely waived for employees who have served for over 30 years."],
+    ans: 1, exp: "Section 54 of the Code maintains a statutory cap on gratuity payouts. The maximum amount of gratuity payable to an employee under this chapter cannot exceed ₹20 Lakhs. Any payout exceeding this ceiling is at the sole discretion of the employer."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "An employee is dismissed for intentional industrial sabotage, which resulted in a physical loss of equipment worth ₹3,50,000 to the factory. The employer issues an order to completely forfeit the employee's entire accumulated gratuity of ₹5,00,000. What is the validity of this forfeiture under Section 56(1)?",
+    opts: ["The forfeiture is entirely valid because sabotage nullifies all social security claims.","The forfeiture is legally invalid because the right to gratuity is an absolute asset that cannot be restricted under any circumstances.","The forfeiture is valid only to the extent of the actual damage or financial loss caused to the employer's property, meaning the remaining ₹1,50,000 must be paid out.","The forfeiture must be held in an escrow account until an industrial tribunal delivers a final criminal conviction."],
+    ans: 2, exp: "Section 56(1)(a) allows for the forfeiture of gratuity under explicit constraints. It states that the gratuity of an employee whose services have been terminated for any act, willful omission, or negligence causing damage or loss to the property of the employer shall be forfeited only to the extent of the damage or loss so caused."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "An employee fails to submit their nomination details during onboarding. Two years later, the employee passes away in a workplace accident. They are survived by a spouse, a minor son, a married daughter, and a completely dependent father. Under Chapter V, who is eligible to receive the gratuity payout?",
+    opts: ["The payout is absorbed by the state social security board because no nomination form was filed.","The gratuity must be distributed equally among all surviving legal heirs, including the married daughter and father.","The gratuity must be paid to the spouse and minor son, as they fall within the strict statutory definition of 'family' under Section 2(32) for Gratuity, which excludes married daughters who are no longer dependent and fathers who do not take priority over immediate dependents.","The principal employer can retain the funds until a civil court issues a succession certificate."],
+    ans: 2, exp: "Section 53(1) mandates that if no nomination has been made, the gratuity must be paid to the employee's family. For the purposes of the Gratuity chapter, 'family' focuses primarily on the spouse and dependent children."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "An employee completes 6 years of service and suffers a medical condition that leads to total permanent disablement, preventing them from performing their previous industrial tasks. They are reassigned to a lower-paying clerical desk job within the same company. When they retire 5 years later, how should the employer compute their final gratuity payout under Section 53(4)?",
+    opts: ["The gratuity for the entire 11-year period is calculated using the final reduced clerical wage base.","The gratuity must be split: for the pre-disablement period, it is calculated based on the higher wage drawn before the injury; for the post-disablement period, it is calculated using the reduced clerical wage base.","The pre-disablement service is completely erased, and calculations rely only on the post-injury desk timeline.","The employer must use the highest market wage base multiplied by a standard 30-day divisor."],
+    ans: 1, exp: "Section 53(4) protects workers who suffer workplace injuries. It specifies that where an employee becomes disabled and is subsequently reregistered in a lower-wage post, their gratuity for the pre-disablement period must be calculated using the higher wage drawn at that time, while the post-disablement phase tracks the newer wage base."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "Under the Central Rules, what is the mandatory timeline within which an eligible employee must submit an electronic application for gratuity payment to their employer after separating from service?",
+    opts: ["Within 15 days of the date the separation takes effect.","Within 30 days from the date the gratuity becomes payable under the rules.","Within 90 days from the close of that calendar year.","There is no timeline, as applications can be submitted indefinitely without notice."],
+    ans: 1, exp: "The Social Security Central Rules require an employee who has cleared eligibility hurdles to submit an electronic application for gratuity within 30 days of their separation date. However, an application filed after this window cannot be rejected if valid reasons exist."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "An employer receives a valid gratuity application from a separating employee but delays making the payment for 75 days due to internal corporate approvals. Under Section 56(2), what is the employer's statutory liability regarding this delay?",
+    opts: ["The employer must pay a flat administrative fine of ₹5,000 directly to the EPFO.","The employer must pay simple interest at the government-notified rate (or standard bank lending rates) from the date the 30-day payment window expires until actual disbursement, unless the delay is caused by the employee's fault.","The employer's corporate registration is suspended until the balance clears.","The interest penalty is completely waived if the employer documents an ongoing internal accounting audit."],
+    ans: 1, exp: "Section 56(2) mandates that the employer shall arrange to pay the amount of gratuity within 30 days from the date it becomes payable. If it is not paid within this window, the employer must pay simple interest for the period of delay."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "An independent commercial establishment expands and opens a small storage yard with 4 workers. The company's main office employs 12 workers and is already registered under Chapter V. What is the status of the new storage yard regarding gratuity compliance?",
+    opts: ["The storage yard is completely exempt from Chapter V because its individual headcount is under 5.","The storage yard is automatically covered because it is part of the same corporate establishment, and once an entity triggers coverage by employing 10 or more workers, all its parts are included.","Coverage is deferred until the yard completes 24 months of logistics operations.","The storage yard follows localized minimum wage rules instead of central gratuity mandates."],
+    ans: 1, exp: "Under Chapter I and V, once an establishment falls under the scope of the Code by meeting the 10-employee threshold, all its branches, yards, and offices are aggregated and covered, regardless of the small headcount at any single location."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "An employee is dismissed for committing an act of physical violence against a shift supervisor on the production floor. The employer issues an order to forfeit their entire gratuity under Section 56(1)(b). What statutory constraint governs this forfeiture scenario?",
+    opts: ["Forfeiture is invalid unless the supervisor requires over 30 days of medical hospitalization.","The gratuity payable to an employee may be wholly or partially forfeited if their services are terminated for an act of riotous or disorderly conduct, or any act of violence.","The forfeiture requires explicit, written authorization from a central trade union federation.","The employer must convert the forfeited funds into an education grant for the plant's apprentices."],
+    ans: 1, exp: "Section 56(1)(b) provides that an employer may wholly or partially forfeit an employee's gratuity if their employment is terminated due to riotous or disorderly conduct, or any act of violence committed during their service."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "A large company establishes an internal approved gratuity trust to fund its long-term employee liabilities. The company goes into corporate liquidation under the Insolvency and Bankruptcy Code. What is the status of the assets held within this gratuity trust?",
+    opts: ["The trust assets are liquidated to pay off secured commercial banks first.","The trust assets are completely protected and cannot be calculated into the general asset pool of the company for liquidation, ensuring employee payouts remain secure.","The trust funds are absorbed into the state government's general revenue pool.","The claims are capped at a maximum of ₹50,000 per claimant."],
+    ans: 1, exp: "Both the Code on Social Security and the Insolvency and Bankruptcy Code insulate employee safety nets. Assets held within an approved Gratuity Trust belong to the workers and are excluded from the liquidation pool."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "Under Section 57 of the Code, what is the mandatory requirement for an employer to secure their future gratuity liabilities in specific classes of establishments as notified by the government?",
+    opts: ["They must purchase commercial general liability policies from international brokers.","They must obtain compulsory insurance from the Life Insurance Corporation of India (LIC) or another approved insurer, or establish a registered, fully funded gratuity trust.","They must deposit a rolling cash bond with the local magistrate every quarter.","They must maintain a physical gold reserve equivalent to 5% of their monthly payroll."],
+    ans: 1, exp: "Section 57 empowers the government to mandate Compulsory Insurance for gratuity liabilities. Employers must either secure a policy from LIC (or another authorized insurer) or establish an approved Gratuity Trust."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "An employee disputes the years of service calculated by their employer on their final settlement sheet, claiming 12 years instead of 10. Which competent authority holds the statutory power to resolve this dispute under Section 56(4)?",
+    opts: ["The regional police officer.","The Controlling Authority appointed by the government for the purposes of Chapter V.","The corporate compliance auditor of the principal enterprise.","The secretary of the local municipal corporation."],
+    ans: 1, exp: "Section 56(4) assigns the resolution of gratuity disputes to the designated Controlling Authority, who exercises quasi-judicial powers to summon records and issue binding compliance directives."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "If an employer fails to appear before the Controlling Authority during a formal dispute review after receiving a notice, what action can the authority take under the Central Rules?",
+    opts: ["They must dismiss the case and clear the employer of all potential debts.","They can proceed to hear and determine the application ex-parte based on the evidence submitted by the employee.","They must issue a physical warrant for the immediate arrest of the HR head.","They must refer the matter directly to the Supreme Court of India."],
+    ans: 1, exp: "The Central Rules give the Controlling Authority the power to proceed ex-parte if a party fails to appear after receiving a notice, allowing them to review evidence and issue a binding payment directive."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "An employer files an appeal against an adverse payment order issued by the Controlling Authority. What mandatory financial requirement must they satisfy to validate their appeal before the Appellate Authority under Section 56(8)?",
+    opts: ["They must submit a flat administrative fee of ₹1,000.","They must deposit 100% of the disputed gratuity amount with the Appellate Authority or an approved bank before the appeal can be admitted.","They must provide a written character reference from an industry association.","The deposit is completely waived if they have an active corporate insurance policy."],
+    ans: 1, exp: "Section 56(8) contains a strict anti-litigation barrier. No appeal by an employer can be admitted unless they pre-deposit the full amount directed by the Controlling Authority, protecting worker entitlements."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "An employee works at an export house for 6 years. During their tenure, they take 4 months of certified medical leave due to a temporary injury sustained outside of work, during which no active production tasks were performed. How does this leave impact their continuous service calculation for gratuity?",
+    opts: ["The 4 months are completely removed, dropping their service below the 5-year barrier.","The period of certified medical leave counts as part of continuous service under Section 52, as it does not constitute an unlawful break in employment.","The employee must work 4 extra months at the end of their contract without pay to balance the timeline.","The leave is converted into a pro-rata reduction of their basic wage calculation base."],
+    ans: 1, exp: "Section 52 defines Continuous Service. It specifies that interruptions caused by sickness, accidents, or authorized leave do not break the continuity of service, meaning the leave period is fully included."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "Under the definition of 'wages' for Gratuity calculations, which of the following combinations of components is completely excluded, even if the total exclusions remain below the 50% cap rule?",
+    opts: ["Basic Pay and Dearness Allowance.","Overtime wages, bonus components, house rent allowances, and any statutory commission structures.","Retaining allowances paid during off-season cycles.","Any performance component that is paid out on a monthly schedule."],
+    ans: 1, exp: "Section 2(82) isolates Basic, DA, and Retaining Allowance as computable wage components. Overtime, HRA, bonuses, and gratuity are explicitly excluded from the base used to calculate the 15-days-per-year gratuity layout."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "A major retail firm employs 12 workers on a rotating contract basis. The contractor handling the payroll goes bankrupt and disappears. Who is legally responsible for paying the workers' accumulated gratuity under Chapter V?",
+    opts: ["The workers lose their claims because the contractor is bankrupt.","The principal employer remains liable to clear all statutory gratuity claims under the Code's compliance frameworks.","The local municipal council covers the dues out of general assistance funds.","The claims are deferred until criminal assets are recovered from the contractor."],
+    ans: 1, exp: "The Code reinforces Principal Employer Liability. If a contractor fails to meet their statutory obligations, the principal employer must step in and clear the workers' dues to maintain social security protections."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "An employee submits an electronic nomination form designating their domestic partner to receive 100% of their gratuity. The employee has a surviving spouse and a dependent child. What is the statutory validity of this nomination under Section 55?",
+    opts: ["The nomination is completely valid because individual choice overrides family definitions.","The nomination is legally void because Section 55 mandates that if an employee has a family at the time of making a nomination, it must be made in favor of one or more members of his family.","The nomination is valid only for a maximum of 25% of the total fund layout.","The nomination is held in abeyance until an industrial tribunal reviews the domestic arrangement."],
+    ans: 1, exp: "Section 55 enforces strict protections for family members. If an employee has a living family when filing their nomination, any nomination made in favor of an outside individual is void at law."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "An employer operates an educational institution with 15 teachers and 5 administrative assistants. Is this institution covered under Chapter V of the Code?",
+    opts: ["No, because educational institutions are completely exempt from labor codes.","Yes, because Chapter V applies to every establishment employing 10 or more workers, without excluding professional or educational sectors.","Only if the institution receives direct funding grants from the central government.","Only for the administrative assistants, while teachers are excluded from the definition of an employee."],
+    ans: 1, exp: "The Code on Social Security uses a broad definition of an employee. Chapter V applies to all establishments employing 10 or more persons, meaning educational institutions and their staff are fully covered."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "Under the Central Rules, if an employee wishes to change their active gratuity nomination details after getting married, within what timeframe must they submit the updated electronic form?",
+    opts: ["Within 15 days of the marriage certification date.","Within 30 days of the modification event occurring, submitted through the unified portal.","At the close of that active financial fiscal year.","There is no timeline, as details can be updated dynamically at any point before retirement."],
+    ans: 1, exp: "The Central Rules require an employee who acquires a family after filing an initial nomination to update their details within 30 days of the marriage or adoption event."
+  },
+  {
+    vol: 2, topic: "Gratuity",
+    q: "If an employer fails to pay the gratuity directed by a final order of the Controlling Authority and ignores follow-up notices, how can the authority recover the outstanding amount?",
+    opts: ["By requesting the local police to seal the facility's warehouse.","By issuing a certificate to the District Collector, who recovers the directed amount as an arrear of land revenue, including interest penalties.","By filing a civil defamation lawsuit against the board of directors.","By requesting an automatic freeze on the employer's personal consumer credit lines."],
+    ans: 1, exp: "The Code provides a direct recovery mechanism. If an employer defaults on a payment order, the Controlling Authority issues a Recovery Certificate to the District Collector to collect dues as arrears of land revenue."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "A female software engineer joins an IT firm and requests paid maternity leave 4 months later. She provides documentation showing she worked for a logistics company for 6 months immediately prior to joining her current firm. What is her eligibility status for maternity benefits under Section 60 of the Code?",
+    opts: ["She is fully eligible because her cumulative industry employment exceeds 80 days.","She is ineligible to claim benefits from her current employer because Section 60 structurally requires that a woman must have actually worked in an establishment of the employer from whom she claims benefits for at least 80 days in the 12 months immediately preceding her expected delivery date.","She qualifies for state assistance but her current employer is exempt from making payroll payouts.","She qualifies only if her current employment contract contains an explicit maternity extension clause."],
+    ans: 1, exp: "Section 60(1) contains an explicit 80-day work threshold. To qualify for paid maternity benefits from a specific employer, the woman must have worked with that explicit establishment for at least 80 days during the 12 months preceding her expected delivery date."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "A female executive who already has two living children becomes pregnant with her third child. Under Chapter VI, what is the maximum duration of paid maternity benefit leave she can legally claim, and what is the limit on the pre-natal leave component?",
+    opts: ["Twenty-six weeks total leave, with a maximum of eight weeks preceding the expected delivery date.","Twelve weeks total leave, of which no more than six weeks shall precede the date of her expected delivery.","Twelve weeks total leave, with the option to take the entire duration post-natal.","Sixteen weeks total leave, split symmetrically into pre- and post-natal blocks."],
+    ans: 1, exp: "The Code on Social Security maintains a modified leave structure based on family size. Under the provision to Section 60(3), a woman who has two or more surviving children is entitled to a reduced maternity benefit duration of 12 weeks, with the pre-natal component capped at 6 weeks."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "A woman adopts a newborn child who is exactly 6 weeks old. She applies for paid maternity benefits from her employer from the date of the child's placement. What is her legal entitlement under Chapter VI?",
+    opts: ["She is ineligible for benefits, as maternity leave applies exclusively to biological deliveries.","She is entitled to paid maternity benefits for a maximum duration of 12 weeks from the date the child is handed over to her, provided she satisfies the 80-day work threshold.","She is entitled to the full 26 weeks of leave to ensure parity with biological mothers.","She qualifies for 6 weeks of leave, which can be extended only if the child requires medical hospitalization."],
+    ans: 1, exp: "Section 60(4) protects adoptive and commissioning mothers. It mandates that a woman who legally adopts a child below the age of three months or a commissioning mother shall be entitled to maternity benefits for a period of 12 weeks from the date the child is placed in her custody."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "A pregnant employee provides an advance electronic notice of her pregnancy to her employer under Section 62 and requests to be transitioned to light duties 6 weeks prior to her expected delivery date. The employer refuses, claiming light reassignments are not covered under the Code. What is the legal status of the employer's refusal?",
+    opts: ["The refusal is valid because task assignments fall under managerial discretion.","The refusal is illegal because Section 59 explicitly prohibits an employer from assigning arduous work, long standing tasks, or work that interferes with the pregnancy during the 6 weeks preceding her expected delivery.","The refusal is valid unless the employee agrees to a 20% reduction in their basic wage base.","The employer can refuse if they provide an additional cash medical bonus instead."],
+    ans: 1, exp: "Section 59 provides explicit health protections for pregnant employees. It prohibits employers from assigning arduous work, tasks requiring long hours of standing, or any work likely to interfere with the normal development of the fetus during the 6 weeks prior to the expected delivery date."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "A employee gives birth but unfortunately passes away 3 weeks after the delivery due to post-natal complications. The child survives. What obligation does the employer face regarding the payment of maternity benefits under Section 61?",
+    opts: ["The benefit stops immediately upon the death of the mother.","The employer must pay the maternity benefit for the entire post-natal period to the person who takes custody of the surviving child.","The employer pays only a flat burial grant under Central Rule guidelines.","The payment is held in abeyance until a guardian secures a succession certificate from a local civil court."],
+    ans: 1, exp: "Section 61 protects the surviving child. It specifies that if a woman dies during the post-natal benefit window, the employer must pay the remaining accumulated maternity benefits for the entire eligible period to the individual who assumes custody of the child."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "An employee suffers a miscarriage during her fifth month of pregnancy and provides certified medical documentation from an approved physician. What is her paid leave entitlement under Chapter VI?",
+    opts: ["She is entitled to 2 weeks of paid leave following the day of her miscarriage.","She is entitled to paid leave for a period of 6 weeks immediately following the day of her miscarriage, calculated at the rate of her standard maternity benefit.","Miscarriage does not qualify for paid leave under the Code unless it occurs on the workplace floor.","She qualifies for 12 weeks of leave, provided she has a clean compliance log."],
+    ans: 1, exp: "Section 65(1) addresses specific health complications. It mandates that in the case of a verified miscarriage or medical termination of pregnancy, a woman is entitled to paid leave at the full rate of her maternity benefit for a period of 6 weeks immediately following the day of the procedure."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "An establishment employs 35 female operators and 20 male clerks. The female employees request the installation of a crèche facility on the premises. The employer refuses, citing that the total female headcount is below 50. What is the validity of the employer's refusal under Section 67?",
+    opts: ["The refusal is valid because crèche rules only apply once there are 50 or more female employees.","The refusal is invalid because Section 67 mandates a crèche facility in every establishment employing fifty or more employees (regardless of gender), making the global headcount the trigger.","The refusal is valid unless the local trade union funds the installation costs.","The employer can satisfy the rule by providing a simple mobile application for child tracking instead."],
+    ans: 1, exp: "Section 67 uses a gender-neutral threshold parameter. The legal requirement to provide a crèche facility triggers in any establishment that employs 50 or more total employees. Basing compliance choices on the female headcount alone violates the statutory mandate."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "Under Section 67(2) of the Code on Social Security, 2020, how many mandatory intervals for rest, including nursing breaks for child care, must an employer provide to a mother returning from maternity leave each day?",
+    opts: ["Two breaks of 15 minutes each.","Four breaks of a specified duration under the rules until the child reaches the age of fifteen months.","Breaks are discretionary and depend on the employee's daily production output.","One single 30-minute block integrated into the lunch hour."],
+    ans: 1, exp: "Section 67(2) mandates that an employer shall allow a woman returning from maternity leave four daily breaks of a prescribed duration—which include their standard rest intervals—to provide child care until the child reaches the age of fifteen months."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "A female employee works for a digital agency that has no physical office space, with all 55 employees working remotely from home. Does Chapter VI apply to this remote workspace configuration?",
+    opts: ["No, because maternity rules require a physical office location to track compliance.","Yes, because the agency employs 10 or more workers globally, and the absence of a physical office does not exempt an establishment from providing maternity benefits to eligible employees.","Only if the remote employees utilize centralized server interfaces owned by the company.","Only if the state board issues a specific coverage directive for remote work sectors."],
+    ans: 1, exp: "The applicability of Chapter VI depends on the establishment's total headcount (10 or more persons) rather than its physical office configuration. Eligible remote workers who satisfy the 80-day work threshold retain their full statutory rights."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "An employer discharges a female employee via a registered letter while she is away on her certified 26-week maternity leave, citing a corporate restructuring plan. What is the legal status of this discharge under Section 68?",
+    opts: ["The discharge is valid if the employer pays a 3-month salary severance bonus.","The discharge is illegal because Section 68 explicitly prohibits an employer from dismissing, discharging, or reducing a woman in rank during her maternity leave, or giving notice of dismissal that expires during her absence.","The discharge is held in abeyance until her child turns one year old.","The discharge is valid if the restructuring plan is approved by a corporate financial auditor."],
+    ans: 1, exp: "Section 68 protects employment security during maternity absence. It makes it unlawful for an employer to dismiss, discharge, or issue a termination notice to a woman while she is away on authorized maternity leave."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "If an employer provides comprehensive post-natal medical infrastructure and free delivery care at an internal corporate hospital facility, what is their statutory obligation regarding the payment of a cash medical bonus under Section 64?",
+    opts: ["They must still pay a flat ₹20,000 cash bonus to maintain balance.","Every woman entitled to maternity benefit shall also be entitled to receive from her employer a medical bonus of ₹3,500 (or up to ₹20,000 as notified), unless pre-natal and confinement care are provided for free by the employer.","The cash bonus obligation is doubled if the child is a male heir.","The bonus can be replaced by providing a store voucher for baby apparel."],
+    ans: 1, exp: "Section 64 links the Medical Bonus to the availability of free medical care. If an employer does not provide pre-natal and post-natal care through an internal hospital facility, they must pay a statutory cash medical bonus (baseline ₹3,500)."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "A female employee undergoes a specialized tubectomy operation for family planning purposes and provides certified documentation. What is her paid leave entitlement under the explicit provisions of Section 65(2)?",
+    opts: ["One week of paid leave immediately following the day of the operation.","Two weeks of paid leave immediately following the day of her tubectomy operation, calculated at the rate of her standard maternity benefit.","Tubectomy operations are treated as personal elective procedures that do not qualify for paid leave under the Code.","A flat three days of paid rest integrated into her annual leave balance."],
+    ans: 1, exp: "Section 65(2) contains an explicit health provision for Tubectomy Operations. It grants a woman a statutory entitlement to two weeks of paid leave immediately following the procedure to support her recovery."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "An employee develops severe post-natal medical complications and requires extended bed rest for 4 weeks beyond her standard 26-week maternity leave allocation. She provides an official medical certificate from an approved practitioner. What is her entitlement under Section 65(3)?",
+    opts: ["The employer can terminate her contract if she fails to return on week 27.","She is entitled to an additional maximum period of one month of paid leave, calculated at the full rate of her maternity benefit, for illnesses arising out of pregnancy or delivery.","The extended leave is unpaid and requires explicit clearance from an industrial tribunal judge.","The employer can deduct the extended days from her retirement pension membership log."],
+    ans: 1, exp: "Section 65(3) provides an explicit extension window for illnesses arising out of pregnancy or delivery. Upon producing verified medical documentation, the employee is entitled to up to one additional month of paid leave."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "An employer running a textile mill excludes all seasonal and casual workers from maternity benefit coverage, claiming Chapter VI only applies to permanent payroll staff. What is the legal validity of this exclusion under Section 1?",
+    opts: ["The exclusion is valid because casual labor lacks long-term payroll continuity.","The exclusion is illegal because Chapter VI applies to all factories, mines, and establishments employing 10 or more persons, covering all eligible female employees who satisfy the 80-day work threshold.","The exclusion is valid unless the workers belong to a central union.","The exclusion is allowed if the factory operates for less than 180 days per year."],
+    ans: 1, exp: "The applicability of the Maternity Benefit chapter is determined by the establishment's global characteristics (employing 10 or more persons) rather than an employee's contract classification. Eligible casual or contract staff who satisfy the 80-day work threshold are fully covered."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "Under the Central Rules, if a woman wishes to receive her pre-natal maternity benefit payments in advance, what statutory document must she electronically submit to her employer?",
+    opts: ["A personal affidavit sworn before a local magistrate.","An electronic notice under Section 62 along with a certificate from a registered medical practitioner confirming her pregnancy and expected delivery date.","A character endorsement letter signed by a factory inspector.","A copy of her automated family ration card registry profile."],
+    ans: 1, exp: "The Central Rules streamline advance disbursements. To claim the pre-natal portion of her maternity benefits, an employee must submit a formal Notice of Pregnancy along with a medical certificate verifying her pregnancy."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "An employee gives birth prematurely, 4 weeks before her expected delivery date, before she can file her formal notice for advance pre-natal leave. What is the status of her maternity benefit allocations under Section 62(6)?",
+    opts: ["She forfeits the 4 weeks of pre-natal leave and only receives the post-natal component.","She is entitled to accumulate and utilize her full 26-week leave allocation, meaning any pre-natal days she missed are added to her post-natal leave window.","Her benefits are reduced by 50% due to the missing documentation.","The calculation is suspended until an inspection officer performs an audit."],
+    ans: 1, exp: "Section 62(6) protects workers in the case of premature deliveries. If a woman gives birth before she can file her formal notice, she retains her full statutory benefit entitlement, and any unused pre-natal leave days are added to her post-natal leave window."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "An employer decides to reduce a female manager's basic wage by 15% upon her return from maternity leave, claiming her transition to lighter administrative duties justifies a lower pay scale. What is the validity of this action under Chapter VI?",
+    opts: ["The reduction is valid because pay can be adjusted to match task adjustments.","The action is illegal because maternity benefits and light reassignment protections ensure employment terms and wages are maintained, and employers are prohibited from altering compensation terms to disadvantage a worker due to pregnancy.","The action is valid if the employee agrees to the change in writing.","The reduction is allowed if it is approved by an internal corporate compensation committee."],
+    ans: 1, exp: "The Code protects workers from financial penalties associated with pregnancy. Employers are prohibited from reducing wages or altering employment terms to disadvantage an employee due to her pregnancy or maternity absence."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "A female employee passes away during delivery, and the newborn child also passes away 2 days later. The employer attempts to stop all maternity benefit payments from the day of the child's death. What is the employer's statutory liability under Section 61?",
+    opts: ["The employer's payment obligation ends on the day the child passes away.","The employer must pay the maternity benefit up to and including the day of the child's death to the person taking custody or her legal representative.","The employer must pay the full 26 weeks of benefits regardless of the fatalities.","The payment is converted into a flat funeral expense stipend paid to the state board."],
+    ans: 1, exp: "Section 61 addresses this scenario explicitly. If both the mother and child pass away during or immediately after delivery, the employer's obligation to pay maternity benefits extends up to and including the day of the child's death."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "Under Section 69 of the Code on Social Security, 2020, which competent authority can an employee appeal to if her employer wrongfully denies her maternity benefits or discharges her during her leave?",
+    opts: ["The local police station house officer.","The Inspector-cum-Facilitator appointed under the Code.","The corporate compliance auditor of the principal enterprise.","The regional civil court clerk."],
+    ans: 1, exp: "Section 69 authorizes the Inspector-cum-Facilitator to investigate complaints regarding the wrongful denial of maternity benefits. They have the power to audit records and issue formal payment directives."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "An employer appeals an adverse payment order issued by an Inspector-cum-Facilitator regarding a maternity benefit claim. Within what timeframe must this appeal be filed under the Central Rules?",
+    opts: ["Within 15 days of the date the order is received.","Within 30 days from the date of receipt of the order, filed before the designated higher authority.","Within 60 days from the close of that calendar year.","Appeals are prohibited, as the Inspector-cum-Facilitator's directive is final."],
+    ans: 1, exp: "The Social Security Central Rules establish a 30-day window for filing appeals against directives issued by an Inspector-cum-Facilitator, ensuring disputes are reviewed through proper administrative channels."
+  },
+  {
+    vol: 2, topic: "Maternity",
+    q: "A female employee returns from maternity leave and requests to work from home, noting that her core software programming role can be executed remotely. The employer refuses, citing an internal policy that requires all staff to be physically present. What is the legal framework governing this request under Section 67(3)?",
+    opts: ["The employer has an absolute right to refuse any remote work requests.","If the nature of work assigned to a woman is of such nature that she may work from home, the employer may allow her to do so after exercising the maternity benefit for such period and on such conditions as the employer and the woman may mutually agree.","The Code mandates automatic, non-negotiable work-from-home options for 24 months for all new mothers.","Remote work options are reserved exclusively for public sector employees."],
+    ans: 1, exp: "Section 67(3) introduces a modern statutory framework for Working from Home. It encourages remote work options for roles where tasks can be executed digitally, subject to mutual agreement between the employer and the employee."
+  }
+];
+
+// --- APP CORE LOGIC ENGINE ---
+let activeVol = 1;
+let correctCount = 0;
+let wrongCount = 0;
+let answeredCount = 0;
+const volTotal = 50;
+let activeFilter = 'all';
+
+// Extract unique topics per volume dynamically
+function getTopicsForVolume(v) {
+  const filtered = questions.filter(q => q.vol === v);
+  const topics = filtered.map(q => q.topic);
+  return ['all', ...new Set(topics)];
+}
+
+function renderFilterBar() {
+  const container = document.getElementById('filter-container');
+  container.innerHTML = '';
+  const topics = getTopicsForVolume(activeVol);
+  
+  topics.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = `filter-btn ${activeFilter === t ? 'active' : ''}`;
+    btn.textContent = t === 'all' ? `All Tasks (${volTotal})` : t;
+    btn.onclick = () => filterBy(t, btn);
+    container.appendChild(btn);
+  });
+}
+
+function buildQuiz() {
+  const area = document.getElementById('quiz-area');
+  area.innerHTML = '';
+  
+  // Filter questions belong to active volume segment
+  const volQuestions = questions.filter(q => q.vol === activeVol);
+  
+  volQuestions.forEach((q, index) => {
+    const globalIndex = questions.indexOf(q);
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `q-${globalIndex}`;
+    card.dataset.topic = q.topic;
+    
+    // Maintain filter state visualization
+    if (activeFilter !== 'all' && q.topic !== activeFilter) {
+      card.classList.add('hidden');
+    }
+
+    const letters = ['A','B','C','D'];
+    let optHtml = q.opts.map((o, j) => `
+      <button class="option-btn" onclick="processAnswer(${globalIndex}, ${j})" id="opt-${globalIndex}-${j}">
+        <span class="opt-letter">${letters[j]}</span><span>${escapeHtml(o)}</span>
+      </button>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="q-header">
+        <div class="q-meta-line">
+          <span class="q-num">TASK ${globalIndex + 1}</span>
+          <span class="q-topic">${q.topic}</span>
+        </div>
+        <div class="q-text">${escapeHtml(q.q)}</div>
+      </div>
+      <div class="options">${optHtml}</div>
+      <div class="explanation" id="exp-${globalIndex}"><strong>Statutory Rationale:</strong> ${q.exp}</div>
+    `;
+    
+    // Restore states if returning to an already answered question configuration
+    if (cardStates[globalIndex]) {
+      restoreCardState(card, globalIndex, volQuestions);
+    }
+    
+    area.appendChild(card);
+  });
+  
+  updateScoreboard();
+}
+
+// Persistent tracking of answers across dynamic volume switching matrices
+const cardStates = {};
+
+function processAnswer(globalIndex, optionIndex) {
+  if (cardStates[globalIndex]) return; // Already locked
+  
+  const q = questions[globalIndex];
+  cardStates[globalIndex] = { selected: optionIndex, correct: optionIndex === q.ans };
+  
+  answeredCount++;
+  if (optionIndex === q.ans) correctCount++;
+  else wrongCount++;
+  
+  // Re-render components locally
+  const card = document.getElementById(`q-${globalIndex}`);
+  const opts = card.querySelectorAll('.option-btn');
+  opts.forEach(b => b.disabled = true);
+  
+  if (optionIndex === q.ans) {
+    opts[optionIndex].classList.add('correct');
+    card.classList.add('answered-correct');
+  } else {
+    opts[optionIndex].classList.add('wrong');
+    opts[q.ans].classList.add('reveal');
+    card.classList.add('answered-wrong');
+  }
+  
+  document.getElementById(`exp-${globalIndex}`).classList.add('show');
+  updateScoreboard();
+  
+  // Check if target volume evaluation is concluded
+  const volIdxs = questions.map((q, i) => q.vol === activeVol ? i : -1).filter(i => i !== -1);
+  const volDone = volIdxs.every(i => cardStates[i] !== undefined);
+  if (volDone) showResultBanner();
+}
+
+function restoreCardState(card, globalIndex) {
+  const state = cardStates[globalIndex];
+  const q = questions[globalIndex];
+  card.dataset.done = '1';
+  
+  // Wait short micro-macro thread loop for elements attachment execution
+  setTimeout(() => {
+    const freshCard = document.getElementById(`q-${globalIndex}`);
+    if (!freshCard) return;
+    const opts = freshCard.querySelectorAll('.option-btn');
+    opts.forEach(b => b.disabled = true);
+    
+    if (state.correct) {
+      opts[state.selected].classList.add('correct');
+      freshCard.classList.add('answered-correct');
+    } else {
+      opts[state.selected].classList.add('wrong');
+      opts[q.ans].classList.add('reveal');
+      freshCard.classList.add('answered-wrong');
+    }
+    freshCard.querySelector('.explanation').classList.add('show');
+  }, 0);
+}
+
+function updateScoreboard() {
+  const volIdxs = questions.map((q, i) => q.vol === activeVol ? i : -1).filter(i => i !== -1);
+  const volAnswered = volIdxs.filter(i => cardStates[i] !== undefined).length;
+  
+  document.getElementById('sc-correct').textContent = correctCount;
+  document.getElementById('sc-wrong').textContent = wrongCount;
+  document.getElementById('sc-left').textContent = volTotal - volAnswered;
+  
+  document.getElementById('vol-lbl-text').textContent = `Volume ${activeVol} Progress`;
+  document.getElementById('prog-pct').textContent = `${volAnswered} / ${volTotal}`;
+  document.getElementById('prog-fill').style.width = `${(volAnswered / volTotal) * 100}%`;
+}
+
+function switchVolume(vNum) {
+  if (activeVol === vNum) return;
+  activeVol = vNum;
+  activeFilter = 'all';
+  
+  document.querySelectorAll('.vol-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`btn-v${vNum}`).classList.add('active');
+  
+  document.getElementById('result-banner').style.display = 'none';
+  
+  renderFilterBar();
+  buildQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function filterBy(topic, btn) {
+  activeFilter = topic;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  
+  document.querySelectorAll('.q-card').forEach(card => {
+    if (topic === 'all' || card.dataset.topic === topic) {
+      card.classList.remove('hidden');
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+}
+
+function showResultBanner() {
+  const volIdxs = questions.map((q, i) => q.vol === activeVol ? i : -1).filter(i => i !== -1);
+  const volCorrect = volIdxs.filter(i => cardStates[i] && cardStates[i].correct).length;
+  const pct = Math.round((volCorrect / volTotal) * 100);
+  
+  const banner = document.getElementById('result-banner');
+  banner.style.display = 'block';
+  banner.innerHTML = `
+    <div class="result-card">
+      <div class="result-score">${pct}%</div>
+      <div class="rb-lbl">Volume ${activeVol} Comprehensive Diagnostic Profile</div>
+      <div class="result-breakdown">
+        <div class="rb-item"><div class="rb-num" style="color:var(--green)">${volCorrect}</div><div class="rb-lbl">Solved Tasks</div></div>
+        <div class="rb-item"><div class="rb-num" style="color:var(--red)">${volTotal - volCorrect}</div><div class="rb-lbl">Infractions</div></div>
+      </div>
+      <button class="btn" onclick="resetActiveVolume()">Reset Active Volume Matrix</button>
+    </div>`;
+  banner.scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetActiveVolume() {
+  const volIdxs = questions.map((q, i) => q.vol === activeVol ? i : -1).filter(i => i !== -1);
+  volIdxs.forEach(i => {
+    if (cardStates[i] !== undefined) {
+      if (cardStates[i].correct) correctCount--;
+      else wrongCount--;
+      answeredCount--;
+      delete cardStates[i];
+    }
+  });
+  document.getElementById('result-banner').style.display = 'none';
+  buildQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+
+// Initial instantiation tracking
+renderFilterBar();
+buildQuiz();
+</script>
+</body>
+</html>
